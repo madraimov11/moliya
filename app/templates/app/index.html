@@ -1,0 +1,196 @@
+{% load static %}
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Moliya — shaxsiy hisob</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'app/style.css' %}" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="Moliya bosh sahifasi">
+          <span class="brand-mark"><span></span></span>
+          <span>Moliya</span>
+        </a>
+
+        <nav class="nav">
+          <button class="nav-item active" type="button" data-view="dashboard">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z"/></svg>
+            <span>Asosiy</span>
+          </button>
+          <button class="nav-item" type="button" data-view="transactions">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3m3 3-3 3M17 17H6l3 3m-3-3 3-3"/></svg>
+            <span>Operatsiyalar</span>
+          </button>
+          <button class="nav-item" type="button" data-view="categories">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z"/></svg>
+            <span>Kategoriyalar</span>
+          </button>
+        </nav>
+
+        <button class="sidebar-add" id="quickAdd" type="button">
+          <span>+</span>
+          Yangi operatsiya
+        </button>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="todayLabel">Bugun</p>
+            <h1 id="pageTitle">Moliyaviy umumiy ko‘rinish</h1>
+          </div>
+          <div class="topbar-actions">
+            <input id="monthFilter" class="month-filter" type="month" aria-label="Oy bo'yicha filtrlash" />
+            <button class="icon-button" id="themeToggle" type="button" aria-label="Mavzuni o'zgartirish">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.5-.04-1-.12-1.48A7 7 0 0 1 12 3Z"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <section id="dashboardView" class="view active">
+          <div class="summary-grid">
+            <article class="summary-card balance-card">
+              <div class="summary-top">
+                <span>Umumiy balans</span>
+                <span class="trend positive" id="balanceTrend">0%</span>
+              </div>
+              <strong id="balanceValue">0 so‘m</strong>
+              <div class="mini-progress"><span id="balanceProgress"></span></div>
+            </article>
+            <article class="summary-card">
+              <div class="summary-icon income">
+                <svg viewBox="0 0 24 24"><path d="M12 19V5m0 0L7 10m5-5 5 5"/></svg>
+              </div>
+              <div>
+                <span>Kirim</span>
+                <strong id="incomeValue">0 so‘m</strong>
+              </div>
+            </article>
+            <article class="summary-card">
+              <div class="summary-icon expense">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14m0 0 5-5m-5 5-5-5"/></svg>
+              </div>
+              <div>
+                <span>Chiqim</span>
+                <strong id="expenseValue">0 so‘m</strong>
+              </div>
+            </article>
+          </div>
+
+          <div class="content-grid">
+            <article class="panel chart-panel">
+              <div class="panel-header">
+                <div>
+                  <p class="panel-kicker">Mavsumiy tahlil</p>
+                  <h2>Oylik kiritmalar va xarajatlar</h2>
+                </div>
+                <div class="legend">
+                  <span><i class="dot income-dot"></i>Kirim</span>
+                  <span><i class="dot expense-dot"></i>Chiqim</span>
+                </div>
+              </div>
+              <div class="chart" id="barChart"></div>
+            </article>
+
+            <article class="panel category-panel">
+              <div class="panel-header">
+                <div>
+                  <p class="panel-kicker">Tahlil</p>
+                  <h2>Xarajatlar bo‘yicha</h2>
+                </div>
+              </div>
+              <div class="donut-wrap">
+                <div class="donut" id="categoryDonut">
+                  <div><strong id="donutTotal">0</strong><span>Jami</span></div>
+                </div>
+              </div>
+              <div class="category-list" id="categoryList"></div>
+            </article>
+          </div>
+
+          <article class="panel recent-panel">
+            <div class="panel-header">
+              <div>
+                <p class="panel-kicker">Jadval</p>
+                <h2>Oxirgi operatsiyalar</h2>
+              </div>
+              <button class="text-button" type="button" data-show-transactions>Barchasi <span>→</span></button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Izoh</th><th>Kategoriya</th><th>Sana</th><th>Summa</th><th></th></tr>
+                </thead>
+                <tbody id="recentTable"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section id="transactionsView" class="view">
+          <article class="panel full-table-panel">
+            <div class="panel-header">
+              <div><p class="panel-kicker">Tarix</p><h2>Barcha operatsiyalar</h2></div>
+              <button class="primary-button" type="button" id="addFromTable">+ Qo‘shish</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Izoh</th><th>Turi</th><th>Kategoriya</th><th>Sana</th><th>Summa</th><th></th></tr></thead>
+                <tbody id="allTable"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section id="categoriesView" class="view">
+          <article class="panel categories-panel">
+            <div class="panel-header">
+              <div><p class="panel-kicker">Boshqaruv</p><h2>Kategoriyalar</h2></div>
+            </div>
+            <div class="category-cards" id="categoryCards"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="transactionDialog">
+      <form id="transactionForm" method="dialog">
+        <div class="dialog-header">
+          <div><p class="panel-kicker">Yangi yozuv</p><h2>Operatsiya qo‘shish</h2></div>
+          <button class="close-button" type="button" id="closeDialog" aria-label="Yopish">×</button>
+        </div>
+        <div class="type-toggle">
+          <label><input type="radio" name="type" value="income" checked /><span>Doimiy kirim</span></label>
+          <label><input type="radio" name="type" value="expense" /><span>Xarajat</span></label>
+        </div>
+        <label class="field">
+          <span>Izoh</span>
+          <input name="title" type="text" placeholder="Masalan: Ish haqi" required />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Summa</span>
+            <input name="amount" type="number" min="1" step="1" placeholder="0" required />
+          </label>
+          <label class="field">
+            <span>Sana</span>
+            <input name="date" type="date" required />
+          </label>
+        </div>
+        <label class="field">
+          <span>Kategoriya</span>
+          <select name="category" id="categorySelect"></select>
+        </label>
+        <button class="submit-button" type="submit">Saqlash</button>
+      </form>
+    </dialog>
+
+    <script src="{% static 'app/app.js' %}"></script>
+  </body>
+</html>
